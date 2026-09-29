@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b21">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Read and search WhatsApp export archives from a private directory or local folder.">
+  <title>WhatsApp Archive Viewer</title>
+  <link rel="icon" href="assets/chronicle.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#messages">Skip to conversation</a>
+  <div class="shell" id="shell">
+    <aside class="library" aria-label="Conversation library" id="library">
+      <header class="library-header">
+        <div class="library-title">
+          <span class="brand-icon" aria-hidden="true" data-icon="chat"></span>
+          <div>
+            <h1>Chronicle</h1>
+            <span class="eyebrow" id="libraryMode">Conversation archive</span>
+          </div>
+        </div>
+        <div class="library-header-actions">
+          <button class="icon-button selected" id="showChats" aria-label="Conversations" title="Conversations" data-icon="chat"></button>
+          <button class="icon-button" id="librarySearch" aria-label="Search all conversations" title="Search all conversations" data-icon="search"></button>
+          <button class="icon-button" id="savedMessages" aria-label="Saved messages" title="Saved messages" data-icon="bookmark"></button>
+          <button class="icon-button" id="refreshLibrary" aria-label="Refresh conversations" title="Refresh conversations" data-icon="refresh"></button>
+          <button class="icon-button" id="settingsButton" aria-label="Settings" title="Settings" data-icon="settings"></button>
+          <button class="icon-button" id="themeToggle" aria-label="Switch to light theme" title="Switch theme" data-icon="sun"></button>
+        </div>
+      </header>
+      <div class="library-controls">
+        <label class="search-field">
+          <span data-icon="search"></span>
+          <input id="contactSearch" type="search" placeholder="Search conversations" autocomplete="off" maxlength="200" aria-label="Search conversations">
+        </label>
+        <div class="library-actions">
+          <span id="libraryCount">Connecting</span>
+          <button class="text-button" id="joinExports">Join exports</button>
+        </div>
+      </div>
+      <div class="chat-list" id="chatList" aria-label="Conversations"></div>
+      <footer class="library-footer">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="connectionLabel">Connecting to archive</span>
+        <button class="icon-button small" id="openFolder" aria-label="Open a local folder" title="Open a local folder" data-icon="folder"></button>
+      </footer>
+    </aside>
+
+    <main class="reader" id="reader">
+      <section class="welcome" id="welcome">
+        <div class="welcome-icon" aria-hidden="true" data-icon="chat"></div>
+        <h2>WhatsApp Archive Viewer</h2>
+        <p>Open a conversation to read, search and navigate its complete exported history.</p>
+        <div class="welcome-actions">
+          <button class="quiet-button" id="chooseFiles">Open text exports</button>
+        </div>
+        <p class="welcome-note" id="setupStatus">The viewer reads the configured archive directory. Original exports remain unchanged.</p>
+      </section>
+
+      <header class="conversation-header" id="conversationHeader" hidden>
+        <button class="icon-button mobile-back" id="backToLibrary" aria-label="Back to conversations" data-icon="back"></button>
+        <div class="avatar conversation-avatar" id="conversationAvatar" aria-hidden="true"></div>
+        <div class="conversation-heading">
+          <h2 id="chatTitle"></h2>
+          <p id="chatSubtitle"></p>
+        </div>
+        <div class="conversation-actions">
+          <button class="icon-button" id="searchMessages" aria-label="Search this conversation" title="Search messages" data-icon="search"></button>
+          <button class="icon-button" id="showMedia" aria-label="Open media and files" title="Media and files" data-icon="image"></button>
+          <button class="icon-button" id="showInsights" aria-label="Open conversation activity" title="Conversation activity" data-icon="chart"></button>
+          <button class="icon-button" id="showSources" aria-label="Open archive details" title="Archive details" data-icon="layers"></button>
+        </div>
+      </header>
+      <div class="conversation-strip" id="conversationStrip" hidden>
+        <span id="dateLabel"></span>
+        <button class="text-button" id="sourcePill"></button>
+      </div>
+      <div class="reader-notice" id="readerNotice" hidden></div>
+      <section class="message-region" id="messageRegion" hidden>
+        <div class="messages" id="messages" tabindex="0" aria-label="Archived conversation" role="region">
+          <button class="history-button" id="olderMessages" hidden>Read earlier messages</button>
+          <div id="messageList" role="list" aria-label="Messages"></div>
+          <button class="history-button" id="newerMessages" hidden>Read later messages</button>
+        </div>
+        <button class="latest-button" id="latestMessages" aria-label="Jump to latest message" title="Latest message" data-icon="down"></button>
+      </section>
+      <footer class="reader-footer" id="readerFooter" hidden>
+        <div class="reader-status">
+          <span data-icon="archive"></span>
+          <span id="positionLabel">Read-only archive</span>
+          <button class="text-button" id="dateJumpButton">Jump to date</button>
+        </div>
+        <div class="time-controls">
+          <button class="icon-button small" id="firstMessage" aria-label="First message" title="First message" data-icon="first"></button>
+          <input type="range" id="timelineRange" min="0" max="1" value="0" aria-label="Position in complete conversation">
+          <button class="icon-button small" id="lastMessage" aria-label="Last message" title="Last message" data-icon="last"></button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="drawer" class="drawer" aria-labelledby="drawerTitle">
+    <header class="drawer-header">
+      <div>
+        <span class="eyebrow">Conversation details</span>
+        <h2 id="drawerTitle">Search</h2>
+      </div>
+      <button class="icon-button" id="closeDrawer" aria-label="Close panel" data-icon="close"></button>
+    </header>
+    <div class="drawer-tabs" role="tablist" aria-label="Conversation tools">
+      <button role="tab" id="tab-search" aria-controls="drawerBody" aria-selected="true" data-tab="search">Search</button>
+      <button role="tab" id="tab-media" aria-controls="drawerBody" aria-selected="false" tabindex="-1" data-tab="media">Media</button>
+      <button role="tab" id="tab-insights" aria-controls="drawerBody" aria-selected="false" tabindex="-1" data-tab="insights">Activity</button>
+      <button role="tab" id="tab-sources" aria-controls="drawerBody" aria-selected="false" tabindex="-1" data-tab="sources">Details</button>
+    </div>
+    <div id="drawerBody" class="drawer-body" role="tabpanel" aria-labelledby="tab-search" tabindex="0"></div>
+  </dialog>
+
+  <dialog id="modal" class="modal" aria-labelledby="modalTitle">
+    <header>
+      <h2 id="modalTitle"></h2>
+      <button class="icon-button" id="closeModal" aria-label="Close dialog" data-icon="close"></button>
+    </header>
+    <div id="modalBody"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="progress" class="progress-status" role="status" hidden></div>
+  <input type="file" id="folderInput" webkitdirectory multiple hidden>
+  <input type="file" id="fileInput" accept=".txt,text/plain" multiple hidden>
+  <noscript><p class="noscript">WhatsApp Archive Viewer needs JavaScript to parse and render exports selected from this device.</p></noscript>
+</body>
+</html>

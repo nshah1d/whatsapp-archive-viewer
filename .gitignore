@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+.test-build/
+server/config.php
+archives/*
+!archives/README.md
+!archives/.htaccess
+var/*
+!var/README.md
+!var/.htaccess

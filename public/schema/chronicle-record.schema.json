@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chronicle JSONL line",
+  "type": "object",
+  "required": [
+    "schema",
+    "type"
+  ],
+  "properties": {
+    "schema": {
+      "const": "chronicle-archive/v1"
+    },
+    "type": {
+      "enum": [
+        "manifest",
+        "source",
+        "unresolved",
+        "message"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "message"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "id",
+          "kind",
+          "wall_time",
+          "time_zone",
+          "precision",
+          "text",
+          "origins"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "message",
+              "system"
+            ]
+          },
+          "wall_time": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+          },
+          "time_zone": {
+            "type": "null"
+          },
+          "precision": {
+            "enum": [
+              "minute",
+              "second"
+            ]
+          },
+          "sender": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "origins": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "source_id",
+                "source_sha256",
+                "start_line",
+                "end_line",
+                "requested_date_order",
+                "resolved_date_order"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "source"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "id",
+          "hash",
+          "encoding",
+          "requestedDateOrder",
+          "resolvedDateOrder",
+          "recordCount",
+          "diagnosticCount"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "unresolved"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "source_id",
+          "source_sha256",
+          "code",
+          "startLine",
+          "endLine",
+          "raw"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "manifest"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "version",
+          "merge_policy",
+          "merge_enabled",
+          "time_semantics",
+          "metrics"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": true
+}
